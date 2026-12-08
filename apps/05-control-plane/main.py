@@ -56,7 +56,7 @@ ALERT_CHAT_ID = os.getenv("ALERT_CHAT_ID", "").strip()
 RISK_DELETE_THRESHOLD = float(os.getenv("RISK_DELETE_THRESHOLD", "0.65"))
 LIMITE_PESO_MB = int(os.getenv("LIMITE_PESO_MB", "20"))
 
-VERSION = os.getenv("APP_VERSION", "2.0.0")
+VERSION = os.getenv("APP_VERSION", "2.1.0")
 GITHUB_REPO = os.getenv("GITHUB_REPO", "marcol016/TeleShield")
 EXTENSIONES_PROHIBIDAS = {
     ".exe", ".msi", ".bat", ".sh", ".py", ".js", ".vbs",
