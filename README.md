@@ -22,7 +22,8 @@ datos y panel web) vive en un solo host.
   con un banco de patrones de estafas conocidas (premios falsos, bloqueo de cuenta, captchas
   fraudulentos, suplantación, etc.).
 - **Análisis de URLs**: heurísticas (IP literal, TLD sospechosos, sin HTTPS, keywords) +
-  reputación con **VirusTotal v3**.
+  reputación con **VirusTotal v3**. Incluye integración con **urlscan.io** (implementada, pero
+  inactiva hasta configurar `URLSCAN_API_KEY`).
 - **Análisis de adjuntos**: extensión prohibida, límite de peso y escaneo con **ClamAV**.
 - **Mitigación automática**: borra el mensaje malicioso y envía alertas por bot de Telegram.
 - **Panel único**: actividad en tiempo real (SSE), reportes, registro de amenazas con export
@@ -74,6 +75,8 @@ Aunque `05-control-plane` ya sirve el panel web y protege la ingesta con un toke
   [my.telegram.org](https://my.telegram.org).
 - (Opcional) clave de **VirusTotal** para la reputación de URLs en
   [virustotal.com](https://www.virustotal.com).
+- (Opcional) clave de **urlscan.io** en [urlscan.io](https://urlscan.io). La integración ya está
+  en el código, pero queda **inactiva** hasta que configures `URLSCAN_API_KEY` en el `.env`.
 
 ---
 
