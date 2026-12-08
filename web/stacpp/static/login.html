@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:;">
+    <title>TeleShield - Acceso y Vinculación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css?v=3.0.0">
+    <script src="js/auth-check.js?v=3.1.0"></script>
+</head>
+<body>
+
+<div class="container" style="max-width: 540px; padding-top: 60px;">
+
+    <div style="text-align: center; margin-bottom: 24px;">
+        <a href="index.html" class="logo" style="justify-content: center; margin-bottom: 8px;">
+            <span class="logo-title">TeleShield</span>
+            <span class="logo-badge">Acceso</span>
+        </a>
+        <p style="color: var(--text); opacity: 0.8; font-size: 0.88rem;">
+            Protección inteligente de mensajes, enlaces y archivos en Telegram
+        </p>
+    </div>
+
+    <div class="card" style="padding: 36px;">
+        <div class="laser-scanner laser-scanner-accent"></div>
+
+        <!-- SECCIÓN 0: CREACIÓN DE LA CUENTA DE PROPIETARIO (PRIMER ARRANQUE) -->
+        <div id="wrapper-setup" style="display: none;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="font-size: 1.5rem; margin-bottom: 6px;">Crear cuenta de propietario</h2>
+                <p style="color: var(--text); opacity: 0.7; font-size: 0.88rem;">
+                    Este panel es de uso propio. Crea la única cuenta administradora.
+                </p>
+            </div>
+            <form id="setup-form" onsubmit="return false;" style="display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                    <label for="setup-name">Nombre</label>
+                    <input id="setup-name" class="input" type="text" placeholder="Tu nombre" required autocomplete="name">
+                </div>
+                <div>
+                    <label for="setup-email">Correo Electrónico</label>
+                    <input id="setup-email" class="input" type="email" placeholder="propietario@correo.com" required autocomplete="username">
+                </div>
+                <div>
+                    <label for="setup-password">Contraseña (mínimo 8 caracteres)</label>
+                    <input id="setup-password" class="input" type="password" placeholder="••••••••" required autocomplete="new-password">
+                </div>
+                <button type="submit" id="btn-setup" class="btn btn-primary" style="width: 100%; margin-top: 6px; padding: 12px;">
+                    Crear cuenta de administrador
+                </button>
+            </form>
+        </div>
+
+        <!-- SECCIÓN 1: INICIO DE SESIÓN DE USUARIO -->
+        <div id="wrapper-user-login">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="font-size: 1.5rem; margin-bottom: 6px;">Iniciar Sesión</h2>
+                <p style="color: var(--text); opacity: 0.7; font-size: 0.88rem;">
+                    Ingresa con tu cuenta de propietario para vincular tu Telegram.
+                </p>
+            </div>
+
+            <form id="user-login-form" onsubmit="return false;" style="display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                    <label for="user-email">Correo Electrónico</label>
+                    <input id="user-email" class="input" type="email" placeholder="usuario@correo.com" required autocomplete="username">
+                </div>
+                <div>
+                    <label for="user-password">Contraseña</label>
+                    <input id="user-password" class="input" type="password" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" id="btn-user-login" class="btn btn-primary" style="width: 100%; margin-top: 6px; padding: 12px;">
+                    Continuar
+                </button>
+            </form>
+        </div>
+
+        <!-- SECCIÓN 3: VINCULACIÓN DE TELEGRAM -->
+        <div id="wrapper-telegram" style="display: none;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="color: var(--success); font-weight: 700; font-family: var(--font-mono); font-size: 1rem; margin-bottom: 4px; display: inline-flex; align-items: center; gap: 6px;">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    Cuenta Autenticada
+                </div>
+                <p id="user-welcome" style="color: var(--text); opacity: 0.8; font-size: 0.88rem;"></p>
+            </div>
+
+            <div id="step-phone">
+                <div style="margin-bottom: 14px;">
+                    <label for="phone">Número de Telegram (con código de país)</label>
+                    <input id="phone" class="input" type="text" placeholder="+51987654321">
+                </div>
+                <button id="btn-send-code" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                    Enviar Código de Acceso
+                </button>
+            </div>
+
+            <div id="step-verify" style="display: none;">
+                <div style="margin-bottom: 12px;">
+                    <label for="code">Código de Verificación</label>
+                    <input id="code" class="input" type="text" placeholder="12345">
+                </div>
+
+                <div id="wrapper-pwd" style="display: none; margin-bottom: 14px;">
+                    <label for="password">Contraseña 2FA (Verificación en Dos Pasos)</label>
+                    <input id="password" class="input" type="password" placeholder="Contraseña de Telegram">
+                </div>
+
+                <button id="btn-verify" class="btn btn-success" style="width: 100%; padding: 12px;">
+                    Activar Escudo Protector
+                </button>
+            </div>
+        </div>
+
+        <div id="status-msg" style="display: none; margin-top: 16px; padding: 12px; border-radius: 8px; text-align: center; font-size: 0.88rem; font-weight: 500;"></div>
+
+    </div>
+
+    <footer class="footer" style="margin-top: 60px;">
+        TeleShield Security Gateway &copy; 2026
+    </footer>
+
+</div>
+
+<script src="js/login.js?v=3.1.0"></script>
+
+</body>
+</html>

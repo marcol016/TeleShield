@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:;">
+    <title>TeleShield - Seguridad Inteligente para Telegram</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css?v=3.0.0">
+    <script src="js/auth-check.js?v=3.1.0"></script>
+</head>
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <a href="index.html" class="logo">
+            <span class="logo-title">TeleShield</span>
+            <span class="logo-badge">v2.0</span>
+        </a>
+        <a id="header-login-btn" href="login.html" class="btn btn-secondary">
+            Acceder
+        </a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-tag">
+            <svg class="icon icon-fill" style="color: var(--accent); width: 16px; height: 16px;" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.53-1.39.51-.46-.01-1.33-.26-1.98-.48-.8-.26-1.43-.4-1.37-.85.03-.23.35-.47.96-.71 3.76-1.64 6.27-2.72 7.54-3.25 3.59-1.48 4.33-1.74 4.82-1.75.11 0 .35.03.5.16.13.1.17.25.18.36 0 .07.01.22 0 .28z"/>
+            </svg>
+            Protección Automatizada para Telegram
+        </div>
+        <h1>
+            Escudo inteligente contra Phishing y Malware
+        </h1>
+        <p>
+            TeleShield intercepta mensajes, enlaces y archivos adjuntos en Telegram en tiempo real, los analiza con un orquestador ligero en Python y elimina amenazas automáticamente antes de que afecten tu cuenta.
+        </p>
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+            <a id="hero-login-btn" href="login.html" class="btn btn-primary">
+                Comenzar Protección
+            </a>
+            <a href="#features" class="btn btn-secondary">
+                Ver Módulos
+            </a>
+        </div>
+    </section>
+
+    <section id="features" class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+
+        <div class="card">
+            <div class="laser-scanner laser-scanner-primary"></div>
+            <div class="feature-icon primary">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+            </div>
+            <h3>Detector NLP Anti-Phishing</h3>
+            <p>
+                Motor SpearGuard híbrido que combina reglas heurísticas e ingeniería social con similitud vectorial semántica para detectar fraudes al instante.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="laser-scanner laser-scanner-accent"></div>
+            <div class="feature-icon accent">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+            </div>
+            <h3>Orquestador Ligero</h3>
+            <p>
+                Flujo asíncrono en Python que reemplaza n8n: evalúa URLs sospechosas, coordina los 3 microservicios y ejecuta el borrado preventivo en Telegram.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="laser-scanner laser-scanner-success"></div>
+            <div class="feature-icon success">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3>Inspección de Adjuntos</h3>
+            <p>
+                Escaneo automático de archivos mediante firmas binarias, extensiones peligrosas, detección de scripts/macros y soporte opcional para ClamAV.
+            </p>
+        </div>
+
+    </section>
+
+    <footer class="footer" style="margin-top: 60px;">
+        &copy; 2026 TeleShield · Protección Ligera y Automatizada para Telegram
+    </footer>
+
+</div>
+
+</body>
+</html>

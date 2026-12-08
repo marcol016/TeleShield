@@ -1,0 +1,117 @@
+# =====================================================================
+# SpearGuard - Configuración Central del Detector de Spear Phishing
+# =====================================================================
+
+app:
+  name: "SpearGuard Phishing Detector"
+  version: "2.0.0"
+  env: "production" # development | production
+
+# ---------------------------------------------------------------------
+# Modo de Operación y Umbrales de Riesgo
+# ---------------------------------------------------------------------
+detection:
+  # Modos disponibles:
+  # - hybrid: Combina reglas heurísticas + similitud semántica (Recomendado)
+  # - semantic_only: Solo busca patrones semánticos mediante embeddings
+  # - rules_only: Solo aplica reglas heurísticas de texto/regex
+  mode: "hybrid"
+
+  # Umbral general para clasificar como "phishing" (0.0 a 1.0)
+  risk_threshold: 0.60
+
+  # Umbral de similitud semántica de coseno (0.0 a 1.0)
+  # Si un mensaje tiene >= este valor con un patrón delictivo conocido, se dispara la alerta
+  semantic_similarity_threshold: 0.78
+
+  # Ponderación de componentes en modo híbrido (deben sumar 1.0)
+  weights:
+    heuristic_rules: 0.45
+    semantic_similarity: 0.55
+
+# ---------------------------------------------------------------------
+# Almacenamiento y Persistencia (Desacoplado)
+# ---------------------------------------------------------------------
+storage:
+  # Backend de almacenamiento: "sqlite" persiste feedback y patrones entre reinicios.
+  backend: "sqlite"
+
+  sqlite:
+    db_path: "spearguard_local.db"
+
+  postgres:
+    host: "${DB_HOST:-localhost}"
+    port: "${DB_PORT:-5432}"
+    dbname: "${DB_NAME:-spearguard}"
+    user: "${DB_USER:-postgres}"
+    password: "${DB_PASSWORD:-postgres}"
+
+# ---------------------------------------------------------------------
+# Modelo de Inteligencia Artificial & Embeddings
+# ---------------------------------------------------------------------
+model:
+  # Modelo multilingüe optimizado para representaciones semánticas
+  # Opciones ligeras y efectivas:
+  # - sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (Ultra rápido, multi-idioma)
+  # - distilbert-base-multilingual-cased (Clásico multilingüe)
+  # - intfloat/multilingual-e5-small (Alta precisión en búsqueda semántica)
+  name_or_path: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  device: "cpu" # cpu | cuda
+  max_length: 128
+  use_onnx: false # Activar cuando se compile a ONNX INT8 para latencia mínima
+
+# ---------------------------------------------------------------------
+# Clasificador DistilBERT fine-tuneado (señal adicional)
+# Descarga del checkpoint: huggingface_hub snapshot_download('marco16/spear-phishing')
+# ---------------------------------------------------------------------
+classifier:
+  enabled: true
+  model_dir: "./checkpoint-75"
+  device: "cpu" # cpu | cuda
+  max_length: 256
+
+# ---------------------------------------------------------------------
+# Opciones de Entrenamiento y Banco de Patrones
+# ---------------------------------------------------------------------
+training:
+  # Estrategia de aprendizaje:
+  # - "vector_bank": Añade inmediatamente nuevos ejemplos al índice de vectores (sin coste de GPU/CPU)
+  # - "fine_tune": Reentrena la capa de clasificación/embeddings
+  strategy: "vector_bank"
+
+  # Mínimo de ejemplos nuevos requeridos para disparar un fine-tuning completo
+  min_samples_for_finetune: 20
+  epochs: 5
+  learning_rate: 0.00002
+  output_dir: "./model_out"
+  auto_export_onnx: false
+
+# ---------------------------------------------------------------------
+# Conectores de Mensajería (Telegram / WhatsApp)
+# ---------------------------------------------------------------------
+connectors:
+  telegram:
+    enabled: false
+    bot_token: "${TELEGRAM_BOT_TOKEN:-}"
+    allowed_chat_ids: [] # Lista vacía = permite cualquier chat
+    enable_interactive_feedback: true # Botones de 'Confirmar Phishing' / 'Falsa Alarma'
+
+  whatsapp:
+    enabled: false
+    # Compatible con Evolution API, Z-API o WhatsApp Cloud API
+    webhook_secret: "${WHATSAPP_WEBHOOK_SECRET:-spear_secret}"
+    api_url: "${WHATSAPP_API_URL:-http://localhost:8080}"
+    api_token: "${WHATSAPP_API_TOKEN:-}"
+
+# ---------------------------------------------------------------------
+# Suite de IA Generativa (Simulación, Auditoría y Scambaiting)
+# ---------------------------------------------------------------------
+generative:
+  # Proveedor del motor generativo:
+  # - "template": Nivel 1 (Zero-setup, rápido, offline y sin coste)
+  # - "gemini": Nivel 2 (Google Gemini API para casos avanzados y razonamiento profundo)
+  # - "ollama": Nivel 2 (Modelos locales como Llama3 o Mistral)
+  provider: "template"
+  model: "gemini-1.5-flash"
+  api_key: "${GENAI_API_KEY:-}"
+

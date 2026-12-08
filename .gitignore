@@ -1,0 +1,19 @@
+# Entorno y secretos
+.env
+*.env
+
+# Datos locales (no versionar)
+infra/n8n_data/
+infra/capturas/
+clamav_data/
+apps/*/data/
+
+# Modelo de IA y bases de datos de runtime (pesadas / generadas)
+apps/03-detector-phishing/checkpoint-75/
+apps/03-detector-phishing/*.db
+
+# Archivos sueltos del sistema y Python
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

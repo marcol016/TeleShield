@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Caches
+.cache/
+.pytest_cache/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Local databases & model checkpoints
+*.db
+*.sqlite3
+model_out/
+checkpoint-*/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
