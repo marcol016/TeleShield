@@ -8,6 +8,8 @@ VirusTotal) y **análisis de archivos** (ClamAV), y aplica la mitigación autom�
 (borrar el mensaje o generar una alerta). Todo se gestiona desde **un único panel web**,
 pensado para uso personal / un solo usuario.
 
+![Pantalla principal de TeleShield](assets/screenshot.png)
+
 ---
 
 ## ¿Qué es?
@@ -80,7 +82,7 @@ Aunque `05-control-plane` ya sirve el panel web y protege la ingesta con un toke
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <url-del-repo> teleshield
+git clone https://github.com/marcol016/TeleShield.git teleshield
 cd teleshield
 ```
 
