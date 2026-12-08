@@ -851,9 +851,10 @@ async function cargarEstadoSistema() {
     if (!contenedor) return;
     contenedor.innerHTML = '<span class="retro-meta">Comprobando…</span>';
     try {
-        const [resHealth, resTelegram] = await Promise.all([
+        const [resHealth, resTelegram, resVersion] = await Promise.all([
             fetchSecure(`${API_URL}/api/health/services`).catch(() => null),
-            fetchSecure(`${API_URL}/api/telegram/estado`).catch(() => null)
+            fetchSecure(`${API_URL}/api/telegram/estado`).catch(() => null),
+            fetchSecure(`${API_URL}/api/version`).catch(() => null)
         ]);
         let servicios = {};
         if (resHealth) {
@@ -875,6 +876,16 @@ async function cargarEstadoSistema() {
             sysRow('Cuenta Telegram', vinculado, vinculado ? (activo ? 'ACTIVO' : 'INACTIVO') : 'SIN VINCULAR'),
             sysRow('Escudo en línea', activo, activo ? 'OK' : 'OFF')
         ];
+        if (resVersion) {
+            const v = await resVersion.json().catch(() => null);
+            if (v && v.current) {
+                if (v.update_available && v.latest) {
+                    filas.push(sysRow('Actualización', false, 'v' + v.current + ' → ' + v.latest + ' disponible'));
+                } else {
+                    filas.push(sysRow('Versión', true, 'v' + v.current + (v.error ? ' (sin comprobar)' : '')));
+                }
+            }
+        }
         contenedor.innerHTML = filas.join('');
     } catch (error) {
         console.error(error);

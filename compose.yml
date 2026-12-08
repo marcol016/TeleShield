@@ -1,32 +1,20 @@
-
-# ==============================================================================
-# 🐳 PROYECTO 01 - DOCKER COMPOSE (DESPLIEGUE LOCAL/SERVIDOR ÚNICO)
-# Arquitectura: Estructura de archivos limpia y agrupada por entornos
-# ==============================================================================
-
 services:
 
-  # ============================================================================
-  # 🌐 NGINX GATEWAY (ÚNICO PUNTO PÚBLICO)
-  # ============================================================================
-  nginx:
-    image: nginx:alpine
-    container_name: nginx-gateway
-    restart: always
-    ports:
-      - "80:80"
-    volumes:
-      # Plantilla de Nginx: enruta todo al plano de control unificado (05)
-      - ./infra/nginx/conf/default.conf:/etc/nginx/templates/default.conf.template:ro
-    environment:
-      - DOMAIN_NAME=${DOMAIN_NAME} # Pasa la variable del .env a Nginx
-    networks:
-      - backend_net
-  # ===========================================================================
-  # 🧠 MICROSERVICIOS BACKEND NUMERADOS (DENTRO DE LA CARPETA /apps)
-  # ============================================================================
+  # nginx deshabilitado: solo hace falta con un dominio propio.
+  # Para uso local, 05-control-plane se expone directamente.
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: nginx-gateway
+  #   restart: always
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./infra/nginx/conf/default.conf:/etc/nginx/templates/default.conf.template:ro
+  #   environment:
+  #     - DOMAIN_NAME=${DOMAIN_NAME}
+  #   networks:
+  #     - backend_net
 
-  # 01. Worker de Telegram (solo captura y reenvía al plano de control)
   01-gestor-mensajes:
     image: python:3.10-slim
     container_name: 01-gestor-mensajes
@@ -45,12 +33,11 @@ services:
     networks:
       - backend_net
 
-  # 02. Analizador de Archivos Adjuntos
   02-analizador-adjuntos:
     image: python:3.10-slim
     container_name: 02-analizador-adjuntos
     env_file:
-      - .env  # 👈 ¡ESTO CARGA TU .ENV!
+      - .env
     restart: always
     working_dir: /app
     volumes:
@@ -61,7 +48,6 @@ services:
     networks:
       - backend_net
 
-  # 03. Detector de Phishing (Modelo Sentence-Transformers)
   03-detector-phishing:
     image: python:3.10-slim
     container_name: 03-detector-phishing
@@ -79,10 +65,6 @@ services:
     networks:
       - backend_net
 
-  # ============================================================================
-  # 🎛️ 05. PLANO DE CONTROL UNIFICADO (LOGIN + WORKFLOW + PORTAL WEB)
-  # Controla y orquesta a los microservicios 01, 02 y 03.
-  # ============================================================================
   05-control-plane:
     image: python:3.10-slim
     container_name: 05-control-plane
@@ -102,14 +84,13 @@ services:
       - ANALIZADOR_URL=http://02-analizador-adjuntos:8001
       - DETECTOR_URL=http://03-detector-phishing:8002
     command: sh -c "pip install --no-cache-dir -r requirements.txt && python main.py"
+    ports:
+      - "8004:8004"
     expose:
       - "8004"
     networks:
       - backend_net
 
-  # ============================================================================
-  # 🛡️ SEGURIDAD INTERNA
-  # ============================================================================
   clamav-service:
     image: clamav/clamav:latest
     container_name: clamav-service
@@ -121,17 +102,9 @@ services:
     networks:
       - backend_net
 
-# ============================================================================
-# 💾 VOLÚMENES PERSISTENTES
-# ============================================================================
 volumes:
-  # 📌 Volúmenes Locales del Servidor
   clamav_data:
 
-# BLOQUE 2: Las definiciones globales (¿Cómo se construyen las calles/redes?)
-# Va al último y pegado por completo a la izquierda (sin espacios)
 networks:
-  frontend_net:
-    driver: bridge
   backend_net:
     driver: bridge

@@ -55,6 +55,9 @@ TELEGRAM_BOT_TOKEN = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
 ALERT_CHAT_ID = os.getenv("ALERT_CHAT_ID", "").strip()
 RISK_DELETE_THRESHOLD = float(os.getenv("RISK_DELETE_THRESHOLD", "0.65"))
 LIMITE_PESO_MB = int(os.getenv("LIMITE_PESO_MB", "20"))
+
+VERSION = os.getenv("APP_VERSION", "2.0.0")
+GITHUB_REPO = os.getenv("GITHUB_REPO", "marcol016/TeleShield")
 EXTENSIONES_PROHIBIDAS = {
     ".exe", ".msi", ".bat", ".sh", ".py", ".js", ".vbs",
     ".scr", ".cmd", ".jar", ".ps1", ".elf", ".bin", ".com",
@@ -1266,6 +1269,72 @@ async def api_health_services():
                 statuses[key] = False
     statuses["control-plane"] = True
     return {"status": "ok", "services": statuses}
+
+
+# ==============================================================================
+# COMPROBACIÓN DE ACTUALIZACIONES (GitHub)
+# ==============================================================================
+
+_VERSION_CACHE: Dict[str, Any] = {"ts": 0.0, "data": None}
+_VERSION_TTL = 600
+
+
+def _parse_version(v: str) -> tuple:
+    v = (v or "").strip().lstrip("vV")
+    parts = []
+    for p in v.split("."):
+        try:
+            parts.append(int(re.split(r"[^0-9]", p)[0]))
+        except (ValueError, IndexError):
+            parts.append(0)
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts[:3])
+
+
+async def _check_update() -> Dict[str, Any]:
+    now = time.time()
+    if _VERSION_CACHE["data"] is not None and (now - _VERSION_CACHE["ts"]) < _VERSION_TTL:
+        return _VERSION_CACHE["data"]
+
+    data: Dict[str, Any] = {
+        "current": VERSION,
+        "latest": None,
+        "update_available": False,
+        "repo": GITHUB_REPO,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "error": None,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            headers = {"Accept": "application/vnd.github+json"}
+            resp = await client.get(f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest", headers=headers)
+            if resp.status_code == 200:
+                data["latest"] = (resp.json() or {}).get("tag_name")
+            elif resp.status_code == 404:
+                resp = await client.get(f"https://api.github.com/repos/{GITHUB_REPO}/tags", headers=headers)
+                if resp.status_code == 200:
+                    tags = resp.json() or []
+                    if tags:
+                        data["latest"] = tags[0].get("name")
+                else:
+                    data["error"] = f"GitHub HTTP {resp.status_code}"
+            else:
+                data["error"] = f"GitHub HTTP {resp.status_code}"
+    except Exception as exc:
+        data["error"] = str(exc)
+
+    if data["latest"]:
+        data["update_available"] = _parse_version(data["latest"]) > _parse_version(VERSION)
+
+    _VERSION_CACHE["ts"] = now
+    _VERSION_CACHE["data"] = data
+    return data
+
+
+@app.get("/api/version")
+async def api_version():
+    return {"status": "ok", **await _check_update()}
 
 
 # ==============================================================================

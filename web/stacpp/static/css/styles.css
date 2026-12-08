@@ -464,6 +464,24 @@ label {
     letter-spacing: 0.02em;
 }
 
+.github-watermark {
+    position: fixed;
+    bottom: 12px;
+    right: 16px;
+    z-index: 900;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    opacity: 0.55;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+.github-watermark:hover {
+    opacity: 1;
+    color: var(--accent);
+}
+
 .services-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

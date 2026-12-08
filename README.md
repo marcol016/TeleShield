@@ -34,10 +34,10 @@ datos y panel web) vive en un solo host.
 ## Arquitectura
 
 ```
-Internet → nginx:80 → 05-control-plane:8004
-                        ├─ 01-gestor-mensajes:8000   (worker Telethon)
-                        ├─ 02-analizador-adjuntos:8001 (ClamAV)
-                        └─ 03-detector-phishing:8002  (DistilBERT)
+Internet → 05-control-plane:8004  (panel web + API, expuesto en localhost:8004)
+              ├─ 01-gestor-mensajes:8000   (worker Telethon)
+              ├─ 02-analizador-adjuntos:8001 (ClamAV)
+              └─ 03-detector-phishing:8002  (DistilBERT)
 ```
 
 | Servicio | Puerto | Rol |
@@ -45,26 +45,16 @@ Internet → nginx:80 → 05-control-plane:8004
 | `01-gestor-mensajes` | 8000 | Captura mensajes/adjuntos de Telegram y los reenvía al plano de control |
 | `02-analizador-adjuntos` | 8001 | Heurística de archivos + ClamAV |
 | `03-detector-phishing` | 8002 | NLP (DistilBERT) + banco de vectores de patrones |
-| `05-control-plane` | 8004 | Login/sesión, orquestación del flujo y portal web |
+| `05-control-plane` | 8004 | Login/sesión, orquestación del flujo y portal web (expuesto en `localhost:8004`) |
 | `clamav-service` | 3310 | Motor antivirus |
-| `nginx` | 80 | Proxy inverso (único punto público) |
 
-### ¿Por qué nginx?
+### ¿Y nginx?
 
-Aunque `05-control-plane` ya sirve el panel web y protege la ingesta con un token interno,
-`nginx` cumple tres funciones en este proyecto:
-
-1. **Borde de seguridad**: bloquea en la puerta cualquier petición externa a `/webhook/*` y
-   `/orchestrate` (devuelve `403`). Es defensa en profundidad: el token interno (`INTERNAL_API_TOKEN`)
-   sigue siendo la última barrera, pero nginx rechaza el tráfico de internet antes de que toque la app.
-2. **Límite de subida**: `client_max_body_size 25m` corta adjuntos gigantes antes de procesarlos
-   (respaldo del `LIMITE_PESO_MB` del propio plano de control).
-3. **Punto público + HTTPS**: expone el puerto `80` y es el lugar natural donde se colocaría el
-   certificado TLS si algún día se publica el panel a internet.
-
-> Para un uso **local en un solo host** es opcional (podrías exponer el `05` en el puerto 80 y
-> prescindir de nginx), pero se recomienda dejarlo como capa de seguridad y para facilitar HTTPS
-> en el futuro.
+El servicio `nginx` está **deshabilitado por defecto** en `compose.yml` (comentado). Para un uso
+local en un solo host no hace falta: el `05-control-plane` ya sirve el panel web y expone el puerto
+`8004`. Solo necesitarías habilitarlo (y configurar `infra/nginx/conf/default.conf`) si algún día
+publicas el panel con un **dominio propio** y quieres HTTPS o bloquear `/webhook/*` y `/orchestrate`
+en el borde.
 
 ---
 
@@ -95,16 +85,32 @@ cd teleshield
 cp .env.example .env
 ```
 
-Edita `.env` y completa al menos:
+Edita `.env`. Variables y para qué sirve cada una:
 
-```env
-API_ID=tu_api_id
-API_HASH=tu_api_hash
-SECRET_TOKEN_N8N=una_clave_larga_y_aleatoria
-ADMIN_EMAIL=tu_correo@ejemplo.com
-ADMIN_PASSWORD=tu_password_admin
-VT_API_KEY=tu_clave_virustotal        # opcional
+| Variable | Obligatoria | Descripción |
+|----------|:-----------:|-------------|
+| `API_ID` | Sí | Id de la API de Telegram (en [my.telegram.org](https://my.telegram.org)). Identifica tu app. |
+| `API_HASH` | Sí | Hash de la API de Telegram (en [my.telegram.org](https://my.telegram.org)). |
+| `APP_SECRET` | Recomendado | Clave aleatoria que firma las cookies de sesión del panel. Si la dejas vacía, las sesiones se invalidan al reiniciar. |
+| `INTERNAL_API_TOKEN` | Recomendado | Contraseña interna compartida entre el worker (`01`) y el plano de control (`05`) para autenticar `/webhook/*` y `/orchestrate`. Debe ser la misma en ambos. |
+| `VT_API_KEY` | No | Clave de VirusTotal para la reputación de URLs. Sin ella, solo se usan las heurísticas. |
+| `URLSCAN_API_KEY` | No | Clave de urlscan.io (integración implementada, actualmente en mantenimiento; déjala vacía). |
+| `TELEGRAM_BOT_TOKEN` | No | Token de un bot de Telegram (creado con **@BotFather**) para recibir alertas. Solo hace falta si quieres alertas. |
+| `ALERT_CHAT_ID` | No | Id del chat de Telegram donde se envían las alertas. Se usa junto a `TELEGRAM_BOT_TOKEN`. |
+
+Genera los valores aleatorios de `APP_SECRET` e `INTERNAL_API_TOKEN` con, por ejemplo:
+
+```bash
+openssl rand -hex 32   # Linux/macOS
 ```
+
+```powershell
+-join ((1..32 | ForEach-Object { '{0:x2}' -f (Get-Random -Max 256) }))   # PowerShell
+```
+
+> **No pongas tu correo ni tu contraseña en el `.env`.** La cuenta del propietario
+> (correo + contraseña) se crea desde la propia **web** la primera vez que la abres,
+> una vez levantado el proyecto con Docker (ver [Uso](#uso)).
 
 ### 3. Descargar el modelo NLP
 
@@ -127,6 +133,21 @@ python -c "from transformers import AutoTokenizer; \
 > Si el modelo no está, el detector sigue funcionando con heurísticas + similitud semántica
 > (solo pierde la señal del clasificador DistilBERT).
 
+### 3.1 ¿Reentrenar el modelo? (teoría)
+
+No necesitas reentrenar para el uso normal: el detector ya aprende de tus confirmaciones en el
+panel (el **feedback** indexa patrones nuevos en el banco de vectores al instante, sin tocar la red).
+
+Si quisieras **fine-tuning** con datos propios, el enfoque sería:
+
+1. Juntar ejemplos etiquetados (`texto`, `label`: 0 legítimo / 1 phishing) en CSV/JSON.
+2. Reentrenar el clasificador con `Transformers` + `Trainer` (aprox. 3-5 épocas, `learning_rate 2e-5`,
+   `batch_size 4`), partiendo de `distilbert-base-multilingual-cased` o del propio `checkpoint-75`.
+3. Evaluar con `precision`/`recall`/`F1` sobre un split de test y guardar el nuevo checkpoint en
+   `apps/03-detector-phishing/checkpoint-75/`.
+
+> Es opcional y solo tiene sentido con un volumen de ejemplos etiquetados razonable.
+
 ### 4. Levantar los servicios
 
 ```bash
@@ -137,8 +158,9 @@ docker compose up -d --build
 
 ## Uso
 
-1. Abre `http://localhost` (o tu dominio).
-2. Inicia sesión con el correo y contraseña que pusiste en `.env`.
+1. Abre `http://localhost:8004` (o tu dominio si habilitaste nginx).
+2. En el **primer acceso** la web te pedirá crear la cuenta del propietario (correo +
+   contraseña). Después inicia sesión con esos datos.
 3. Vincula tu cuenta de Telegram: el sistema te pedirá un **código** que Telegram envía a tu
    app; introdúcelo (y la contraseña 2FA si aplica).
 4. Desde el **panel único** podrás ver:
@@ -160,4 +182,9 @@ docker compose down             # detener todo
 
 ## Autor
 
-**Marco Pillaca Benito**
+**Marco Pillaca Benito** — autor y desarrollador de TeleShield.
+
+| | |
+|---|---|
+| GitHub | [@marcol016](https://github.com/marcol016) |
+| Repositorio | [marcol016/TeleShield](https://github.com/marcol016/TeleShield) |
