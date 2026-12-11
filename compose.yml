@@ -1,106 +1,212 @@
+name: teleshield
+
 services:
 
-  # nginx deshabilitado: solo hace falta con un dominio propio.
-  # Para uso local, 05-control-plane se expone directamente.
-  # nginx:
-  #   image: nginx:alpine
-  #   container_name: nginx-gateway
-  #   restart: always
-  #   ports:
-  #     - "80:80"
-  #   volumes:
-  #     - ./infra/nginx/conf/default.conf:/etc/nginx/templates/default.conf.template:ro
-  #   environment:
-  #     - DOMAIN_NAME=${DOMAIN_NAME}
-  #   networks:
-  #     - backend_net
-
   01-gestor-mensajes:
-    image: python:3.10-slim
-    container_name: 01-gestor-mensajes
-    env_file:
-      - .env
-    restart: always
-    working_dir: /app
-    volumes:
-      - ./apps/01-gestor-mensajes:/app
+    build:
+      context: .
+      dockerfile: apps/01-gestor-mensajes/Dockerfile
+    image: teleshield/01-gestor-mensajes:2.1.0
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
     environment:
-      - PYTHONUNBUFFERED=1
-      - CONTROL_PLANE_URL=http://05-control-plane:8004
-    command: sh -c "pip install --no-cache-dir -r requirements1.txt && python main.py"
-    expose:
-      - "8000"
+      DATA_DIR: /data
+      CONTROL_PLANE_URL: http://05-control-plane:8004
+      PYTHONUNBUFFERED: "1"
+      API_ID: ${API_ID:-}
+      API_HASH: ${API_HASH:-}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      LIMITE_PESO_MB: ${LIMITE_PESO_MB:-20}
+      USE_PROXIES: ${USE_PROXIES:-false}
+      WEBSHARE_API_URL: ${WEBSHARE_API_URL:-}
+    volumes:
+      - ./data/gestor:/data
     networks:
       - backend_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
   02-analizador-adjuntos:
-    image: python:3.10-slim
-    container_name: 02-analizador-adjuntos
-    env_file:
-      - .env
-    restart: always
-    working_dir: /app
-    volumes:
-      - ./apps/02-analizador-adjuntos:/app
-    command: sh -c "pip install --no-cache-dir -r requirements2.txt && python main.py"
-    expose:
-      - "8001"
+    build:
+      context: .
+      dockerfile: apps/02-analizador-adjuntos/Dockerfile
+    image: teleshield/02-analizador-adjuntos:2.1.0
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      CLAMAV_HOST: ${CLAMAV_HOST:-clamav-service}
+      CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      clamav-service:
+        condition: service_started
     networks:
       - backend_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
   03-detector-phishing:
-    image: python:3.10-slim
-    container_name: 03-detector-phishing
-    env_file:
-      - .env
-    restart: always
-    working_dir: /app
-    volumes:
-      - ./apps/03-detector-phishing:/app
-    command: sh -c "pip install --no-cache-dir -r requirements3.txt && python api/main.py"
-    expose:
-      - "8002"
+    build:
+      context: .
+      dockerfile: apps/03-detector-phishing/Dockerfile
+    image: teleshield/03-detector-phishing:2.1.0
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    working_dir: /data
     environment:
-      - PYTHONPATH=/app
+      PYTHONPATH: /app
+      PYTHONUNBUFFERED: "1"
+      HOME: /tmp
+      HF_HOME: /tmp/hf
+      TRANSFORMERS_CACHE: /tmp/hf
+      USE_TRANSFORMERS: ${USE_TRANSFORMERS:-false}
+    volumes:
+      - ./data/detector:/data
     networks:
       - backend_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
 
   05-control-plane:
-    image: python:3.10-slim
-    container_name: 05-control-plane
-    env_file:
-      - .env
-    restart: always
-    working_dir: /app
-    volumes:
-      - ./apps/05-control-plane:/app
-      - ./web/stacpp/static:/webs:ro
+    build:
+      context: .
+      dockerfile: apps/05-control-plane/Dockerfile
+    image: teleshield/05-control-plane:2.1.0
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
     environment:
-      - PYTHONUNBUFFERED=1
-      - STATIC_DIR=/webs
-      - DATA_DIR=/app/data
-      - CONTROL_PLANE_PORT=8004
-      - GESTOR_URL=http://01-gestor-mensajes:8000
-      - ANALIZADOR_URL=http://02-analizador-adjuntos:8001
-      - DETECTOR_URL=http://03-detector-phishing:8002
-    command: sh -c "pip install --no-cache-dir -r requirements.txt && python main.py"
+      DATA_DIR: /data
+      STATIC_DIR: /webs
+      CONTROL_PLANE_PORT: "8004"
+      PYTHONUNBUFFERED: "1"
+      HOME: /tmp
+      GESTOR_URL: http://01-gestor-mensajes:8000
+      ANALIZADOR_URL: http://02-analizador-adjuntos:8001
+      DETECTOR_URL: http://03-detector-phishing:8002
+      APP_SECRET: ${APP_SECRET:-}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      VT_API_KEY: ${VT_API_KEY:-}
+      URLSCAN_API_KEY: ${URLSCAN_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      ALERT_CHAT_ID: ${ALERT_CHAT_ID:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@teleshield.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      RISK_DELETE_THRESHOLD: ${RISK_DELETE_THRESHOLD:-0.65}
+      LIMITE_PESO_MB: ${LIMITE_PESO_MB:-20}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      APP_VERSION: ${APP_VERSION:-2.1.0}
+      GITHUB_REPO: ${GITHUB_REPO:-marcol016/TeleShield}
+    volumes:
+      - ./data/control-plane:/data
     ports:
-      - "8004:8004"
-    expose:
-      - "8004"
+      - "${BIND_IP:-127.0.0.1}:${APP_PORT:-8004}:8004"
+    depends_on:
+      01-gestor-mensajes:
+        condition: service_healthy
+      02-analizador-adjuntos:
+        condition: service_healthy
+      03-detector-phishing:
+        condition: service_healthy
     networks:
       - backend_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8004/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
 
   clamav-service:
-    image: clamav/clamav:latest
-    container_name: clamav-service
-    restart: always
-    expose:
-      - "3310"
+    image: clamav/clamav:1.4
+    init: true
+    restart: unless-stopped
+    environment:
+      CLAMAV_NO_MILTERD: "true"
     volumes:
       - clamav_data:/var/lib/clamav
     networks:
       - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  nginx:
+    image: nginx:1.27-alpine
+    profiles: ["proxy"]
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./infra/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      05-control-plane:
+        condition: service_healthy
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
 
 volumes:
   clamav_data:

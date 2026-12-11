@@ -1,0 +1,52 @@
+# Control de versiones / metadatos
+.git
+.gitignore
+.github
+.gitattributes
+
+# Entorno y secretos (nunca al contexto de build)
+.env
+.env.*
+!.env.example
+
+# Documentación y agentes
+README.md
+AGENTS.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Datos locales y estado de runtime
+data/
+**/data/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.db-wal
+**/*.db-shm
+**/*.session
+**/*.session-journal
+**/temp_files/
+**/downloads/
+**/logs/
+
+# Artefactos de modelo generados (el checkpoint de inferencia sí se conserva)
+**/model_out/
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
