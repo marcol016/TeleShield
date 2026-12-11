@@ -1,19 +1,74 @@
-# Entorno y secretos
+# ==============================================================================
+# Entorno y secretos (NUNCA versionar)
+# ==============================================================================
 .env
-*.env
+.env.*
+!.env.example
 
-# Datos locales (no versionar)
+# ==============================================================================
+# Datos persistentes de runtime (los volúmenes/bind mounts viven aquí)
+# Se conservan las carpetas y los .gitkeep para que existan locales al clonar.
+# ==============================================================================
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Datos embebidos de las apps (estado antiguo / caches)
+apps/*/data/
 infra/n8n_data/
 infra/capturas/
 clamav_data/
-apps/*/data/
 
-# Modelo de IA y bases de datos de runtime (pesadas / generadas)
+# Sesiones de Telegram
+*.session
+*.session-journal
+*.session-wal
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# ==============================================================================
+# Modelo de IA y artefactos generados
+# El checkpoint de inferencia se descarga aparte (ver README).
+# ==============================================================================
 apps/03-detector-phishing/checkpoint-75/
-apps/03-detector-phishing/*.db
+apps/03-detector-phishing/model_out/
 
-# Archivos sueltos del sistema y Python
+# ==============================================================================
+# Python
+# ==============================================================================
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==============================================================================
+# Node
+# ==============================================================================
+node_modules/
+npm-debug.log*
+
+# ==============================================================================
+# Logs locales
+# ==============================================================================
+*.log
+logs/
+
+# ==============================================================================
+# Sistema operativo / IDE
+# ==============================================================================
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
