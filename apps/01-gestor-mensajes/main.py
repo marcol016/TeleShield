@@ -1,7 +1,6 @@
 import asyncio
 import json
 import os
-import random
 import re
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -9,7 +8,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import aiohttp
-import socks
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
@@ -23,7 +21,6 @@ APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.getenv("DATA_DIR", str(APP_DIR / "data")))
 TEMP_DIR = DATA_DIR / "temp_files"
 STATE_FILE = DATA_DIR / "teleshield_worker_state.json"
-PROXIES_CACHE_FILE = DATA_DIR / "proxies_cache.txt"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
@@ -31,9 +28,6 @@ TEMP_DIR.mkdir(parents=True, exist_ok=True)
 API_ID_RAW = os.getenv("API_ID", "").strip()
 API_ID = int(API_ID_RAW) if API_ID_RAW.isdigit() else 0
 API_HASH = os.getenv("API_HASH", "").strip()
-
-USE_PROXIES = os.getenv("USE_PROXIES", "false").lower() in ("1", "true", "yes")
-WEBSHARE_API_URL = os.getenv("WEBSHARE_API_URL", "").strip()
 
 # El plano de control (05) es quien orquesta el flujo y toma las decisiones.
 CONTROL_PLANE_URL = os.getenv("CONTROL_PLANE_URL", "http://127.0.0.1:8004").rstrip("/")
@@ -46,7 +40,6 @@ EXTENSIONES_PROHIBIDAS = {
     ".scr", ".cmd", ".jar", ".ps1", ".elf", ".bin", ".com",
 }
 
-POOL_PROXIES: List[Dict[str, Any]] = []
 clientes_activos: Dict[int, TelegramClient] = {}
 logueos_pendientes: Dict[str, Dict[str, Any]] = {}
 conexiones_en_curso: set = set()
@@ -85,43 +78,8 @@ def save_state(state: Dict[str, Any]) -> None:
 
 
 # ==============================================================================
-# PROXIES OPCIONALES Y CONEXIÓN TELETHON
+# CONEXIÓN TELETHON
 # ==============================================================================
-
-async def cargar_proxies():
-    global POOL_PROXIES
-    POOL_PROXIES = []
-    if not USE_PROXIES or not WEBSHARE_API_URL:
-        return
-
-    texto_proxies = ""
-    try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(WEBSHARE_API_URL, timeout=8) as resp:
-                if resp.status == 200:
-                    texto_proxies = await resp.text()
-                    PROXIES_CACHE_FILE.write_text(texto_proxies, encoding="utf-8")
-    except Exception as exc:
-        print(f"[WARN] Error obteniendo proxies Webshare ({exc}). Conexión directa.")
-
-    if not texto_proxies and PROXIES_CACHE_FILE.exists():
-        texto_proxies = PROXIES_CACHE_FILE.read_text(encoding="utf-8")
-
-    for linea in texto_proxies.splitlines():
-        partes = linea.strip().split(":")
-        if len(partes) == 4 and partes[1].isdigit():
-            POOL_PROXIES.append({
-                "ip": partes[0], "puerto": int(partes[1]),
-                "user": partes[2], "pass": partes[3],
-            })
-
-
-def obtener_proxy_aleatorio():
-    if not POOL_PROXIES:
-        return None
-    p = random.choice(POOL_PROXIES)
-    return (socks.SOCKS5, p["ip"], p["puerto"], True, p["user"], p["pass"])
-
 
 async def conectar_usuario_telegram(reg: Dict[str, Any]):
     tg_id = int(reg["telegram_id"])
@@ -138,7 +96,6 @@ async def conectar_usuario_telegram(reg: Dict[str, Any]):
             StringSession(reg["session_string"]),
             API_ID,
             API_HASH,
-            proxy=obtener_proxy_aleatorio(),
         )
         await client.connect()
         if await client.is_user_authorized():
@@ -277,7 +234,6 @@ async def filtro_central(event):
 async def lifespan(app: FastAPI):
     print("[OK] 01-gestor-mensajes (worker Telegram) iniciando")
     load_state()
-    await cargar_proxies()
     state = load_state()
     for reg in state.get("usuarios_telegram", {}).values():
         if reg.get("activo", True) and reg.get("session_string"):
@@ -325,7 +281,7 @@ async def internal_solicitar_codigo(request: Request):
     if not phone:
         return {"status": "error", "msg": "Teléfono requerido"}
 
-    client = TelegramClient(StringSession(), API_ID, API_HASH, proxy=obtener_proxy_aleatorio())
+    client = TelegramClient(StringSession(), API_ID, API_HASH)
     await client.connect()
     try:
         sent_code = await client.send_code_request(phone)

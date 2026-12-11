@@ -20,8 +20,6 @@ services:
       API_HASH: ${API_HASH:-}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
       LIMITE_PESO_MB: ${LIMITE_PESO_MB:-20}
-      USE_PROXIES: ${USE_PROXIES:-false}
-      WEBSHARE_API_URL: ${WEBSHARE_API_URL:-}
     volumes:
       - ./data/gestor:/data
     networks:

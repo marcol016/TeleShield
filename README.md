@@ -149,8 +149,6 @@ crear la cuenta del propietario y, después, vincular tu Telegram con el código
 | `RISK_DELETE_THRESHOLD` | No | `0.65` | Umbral de riesgo (0-1) para mitigar como PELIGROSO. |
 | `LIMITE_PESO_MB` | No | `20` | Tamaño máximo de adjunto analizado (MB). |
 | `USE_TRANSFORMERS` | No | `false` | Embeddings pesados (`true`) o vectorizador ligero (`false`). |
-| `USE_PROXIES` | No | `false` | Rotación de proxies Webshare. |
-| `WEBSHARE_API_URL` | No | — | URL de la lista de proxies Webshare. |
 | `CLAMAV_HOST` | No | `clamav-service` | Host interno de ClamAV. |
 | `CLAMAV_PORT` | No | `3310` | Puerto interno de ClamAV. |
 | `CORS_ORIGINS` | No | — | Orígenes permitidos por CORS, separados por coma. |
