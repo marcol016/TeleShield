@@ -8,7 +8,7 @@
 Intercepta mensajes/adjuntos, calcula riesgo (NLP + heurísticas de URL + reputación +
 ClamAV) y aplica mitigación (borrar/alerta) con **un único panel web** (uso personal/single-user).
 
-Repo: `C:\Users\roypb\Documents\GITHUB-marcoio16\mensajes-spearphing\TeleShield`
+Repo: raíz del proyecto (carpeta clonada en local).
 Entorno dev: **Windows + PowerShell 5.1**, Docker 29.x. Producción objetivo: Docker en host único / VPS (sin dependencias cloud).
 
 ## 2. Arquitectura actual (importante)
@@ -23,8 +23,8 @@ Internet → 05-control-plane:8004  (panel web + API, expuesto en localhost:8004
 
 - **05** es el único que sirve web/login/sesión/admin y orquesta el flujo (expone `8004` al host).
 - **01** ya NO hace login ni sirve frontend. Solo Telethon + API interna y reenvía al 05.
-- `nginx` está **deshabilitado** (comentado) en `compose.yml`; solo haría falta con un dominio propio.
-- `compose.yml` incluye: `01, 02, 03, 05, clamav-service`.
+- `nginx` es **opcional** y vive bajo el perfil `proxy` de `compose.yml`; solo hace falta con dominio propio.
+- `compose.yml` incluye: `01, 02, 03, 05, clamav-service` (imágenes propias multi-stage en `apps/*/Dockerfile`).
 - `04-orquestador` y n8n NO están en compose (solo legado/referencia).
 
 ## 3. Flujo de login (secuencia acordada con el usuario)
@@ -57,7 +57,10 @@ Frontend relevante:
   `POST /api/telegram/desvincular` (desactiva en 01 vía `/internal/telegram/desactivar` y borra el mapeo)
 - Ingesta: `POST /webhook/telegram`, `POST /webhook/attachment/scan`, `POST /orchestrate`
 - Salud: `GET /api/health/services` → `{ "01": bool, "02": bool, "03": bool, "05": bool }`
-- Sirve estáticos de `/webs` (mount `./web/stacpp/static:/webs:ro`).
+- **Actualizaciones**: `GET /api/version` → consulta el último release/tag de GitHub (`GITHUB_REPO`) y
+  compara con `VERSION` (constante en `main.py`). Devuelve `current`, `latest`, `update_available`.
+  Cachea 10 min (`_VERSION_CACHE`). Se muestra en la pestaña "Sistema" del menú personal (`admin.js`).
+- Sirve estáticos de `/webs` (copiados dentro de la imagen 05 desde `web/stacpp/static`).
 
 ### 01-gestor-mensajes (`apps/01-gestor-mensajes/main.py`) — worker
 - `GET /health`
@@ -101,15 +104,16 @@ Frontend relevante:
 - Variables: `API_ID`, `API_HASH`, `APP_SECRET` (firma cookies), `INTERNAL_API_TOKEN` (auth 01↔05),
   `VT_API_KEY`, `URLSCAN_API_KEY`, `TELEGRAM_BOT_TOKEN` + `ALERT_CHAT_ID` (alertas opcionales).
 - La cuenta del propietario (correo/contraseña) se crea **en la web** (`register_owner`), NO en `.env`.
-- Producción: `compose.yml` inyecta `env_file: .env` en 01 y 05.
+- Producción: `compose.yml` inyecta variables explícitas con interpolación `${VAR:-default}` desde `.env`.
+- `VERSION` y `GITHUB_REPO` viven en `main.py` (no en `.env`); `VERSION` se bumpa manual al publicar release.
 
 ## 8. Cómo ejecutar / probar
-- Compose real: `docker compose -f compose.yml config -q` (validado OK).
-- Levantar: `docker compose up -d`.
-- **Compose de pruebas** (fuera del repo, usa puertos 18000–18005):
-  `C:\Users\roypb\AppData\Local\Temp\opencode\stacpp-test\docker-compose.test.yml`
-  (su `app05` tiene `env_file` absoluto al `.env` del repo).
-  Detener: `docker compose -f "<ruta test>" down`.
+- Validar Compose: `docker compose config -q`.
+- Construir: `docker compose build`.
+- Levantar: `docker compose up -d` (panel en `http://127.0.0.1:8004` por defecto).
+- Estado/logs: `docker compose ps` / `docker compose logs -f`.
+- Detener: `docker compose down` (conserva datos en `./data`).
+- Reverse proxy opcional: `docker compose --profile proxy up -d`.
 - Validar JS: `node --check <archivo>.js` (Node v24 instalado).
 - Validar Python: `python -m py_compile <archivo>.py`.
 
@@ -127,6 +131,10 @@ Frontend relevante:
 - Carpeta `legacy/` (standalone SpearGuard) **eliminada**: sus scripts de entrenamiento estaban rotos
   (importaban `core.db`, `storage.*`, `model.*` inexistentes en legacy y dependían de pandas/datasets/sklearn).
   En su lugar, el README añadió "3.1 ¿Reentrenar el modelo? (teoría)".
+- Marca de agua GitHub (`github.com/marcol016`) fija abajo-derecha en las 3 páginas (`styles.css` + anchor
+  en `index.html`, `login.html`, `dashboard.html`) y enlace en el footer de `index.html`.
+- Comprobación de actualizaciones: `GET /api/version` (backend) + fila "Versión/Actualización" en la pestaña
+  "Sistema" (`admin.js`). Publicado en GitHub: commit `2be05e2` + tag `v2.1.0` (versión actual `2.1.0`).
 
 ## 10. Pruebas end-to-end ya verificadas (Docker test)
 - Web root/login 200; `local_login`, `check_user`, `/api/metricas`, `/auth/me`.
