@@ -66,6 +66,8 @@ function pintarEstado(id, online) {
         text.innerText = online ? 'Activo' : 'Fuera de Servicio';
         text.style.color = online ? 'var(--success)' : 'var(--danger)';
     }
+    const miniDot = document.querySelector(`[data-mini-service="${id}"] .status-dot`);
+    if (miniDot) miniDot.className = 'status-dot ' + (online ? 'online' : 'offline');
 }
 
 async function monitorearServicios() {
@@ -77,6 +79,8 @@ async function monitorearServicios() {
         const text = card.querySelector('.status-text') || card.querySelector('.service-status span:not(.status-dot)');
         if (dot) dot.className = 'status-dot checking';
         if (text) { text.innerText = 'Comprobando'; text.style.color = 'var(--warning)'; }
+        const miniDot = document.querySelector(`[data-mini-service="${id}"] .status-dot`);
+        if (miniDot) miniDot.className = 'status-dot checking';
     });
 
     try {
