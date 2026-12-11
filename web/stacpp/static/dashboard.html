@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; img-src 'self' data: https:;">
     <title>TeleShield - Panel</title>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=3.2.0">
+    <link rel="stylesheet" href="css/styles.css?v=3.3.0">
     <script src="js/auth-check.js?v=3.1.0"></script>
 </head>
 <body>
@@ -19,6 +19,10 @@
             <span class="logo-badge">Panel Único</span>
         </a>
         <div class="header-tools">
+            <button id="btn-sidebar-open" class="btn btn-menu only-mobile" type="button" aria-controls="dash-sidebar" aria-expanded="false" aria-label="Abrir secciones">
+                <span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                Secciones
+            </button>
             <div class="header-account">
                 <span id="header-avatar" class="header-avatar" title="Avatar">TS</span>
                 <span id="admin-email-display" class="header-email"></span>
@@ -34,203 +38,290 @@
         </div>
     </header>
 
-    <section class="hero" style="padding-top: 30px; padding-bottom: 20px; text-align: left;">
-        <div class="hero-tag">Centro de Protección</div>
-        <h1 id="welcome-title" style="font-size: 2.5rem; margin-top: 10px; margin-left: 0;">Bienvenido</h1>
-        <p style="margin: 10px 0 0 0; max-width: 760px; font-size: 1rem;">
-            Tu cuenta, tu escudo y tus herramientas están unificadas aquí: auditoría en tiempo real de enlaces, phishing y archivos, más el estado de los servicios y el registro de amenazas.
-        </p>
-    </section>
-
-    <section class="card card-success" style="margin-bottom: 24px; text-align: center; padding: 30px 20px;">
-        <div class="laser-scanner laser-scanner-success"></div>
-
-        <div class="shield-container">
-            <div class="shield-glow"></div>
-            <div class="shield-icon">
-                <svg class="icon icon-large" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div class="dash-layout" id="dash-layout">
+        <aside class="dash-sidebar" id="dash-sidebar" aria-label="Navegación del panel">
+            <div class="dash-sidebar-head">
+                <span class="dash-sidebar-title">Secciones</span>
+                <button id="btn-sidebar-collapse" class="btn btn-secondary btn-sm only-desktop" type="button" aria-label="Contraer navegación">«</button>
+                <button id="btn-sidebar-close" class="btn btn-secondary btn-sm only-mobile" type="button" aria-label="Cerrar navegación">X</button>
             </div>
-        </div>
-
-        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--mint-2); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); margin-bottom: 16px;">
-            <span style="width: 9px; height: 9px; border-radius: 50%; background: var(--success); border: 2px solid var(--ink); display: inline-block;"></span>
-            <strong style="color: var(--ink); font-size: 0.78rem; font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;">
-                Escudo Perimetral Activo
-            </strong>
-        </div>
-
-        <p style="color: var(--text); opacity: 0.7; font-size: 0.88rem; margin-bottom: 4px;">Cuenta vinculada de Telegram:</p>
-
-        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 5px;">
-            <svg class="icon icon-fill" style="color: var(--accent-strong); width: 24px; height: 24px;" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.53-1.39.51-.46-.01-1.33-.26-1.98-.48-.8-.26-1.43-.4-1.37-.85.03-.23.35-.47.96-.71 3.76-1.64 6.27-2.72 7.54-3.25 3.59-1.48 4.33-1.74 4.82-1.75.11 0 .35.03.5.16.13.1.17.25.18.36 0 .07.01.22 0 .28z"/>
-            </svg>
-            <h3 id="tg-account" style="font-size: 1.6rem; font-weight: 700; color: var(--text-white); font-family: var(--font-mono); letter-spacing: -0.5px;">Cargando...</h3>
-        </div>
-
-        <div style="margin-top: 18px; font-size: 0.8rem; color: var(--text); opacity: 0.6;">
-            Estado de conexión API: <span id="api-status" style="font-weight: 700; color: var(--warning);">Comprobando...</span>
-        </div>
-
-    </section>
-
-    <section class="card" style="margin-bottom: 30px; padding: 24px;">
-        <div class="laser-scanner laser-scanner-accent"></div>
-        <h3 style="margin-bottom: 8px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
-            <svg class="icon" viewBox="0 0 24 24" style="color: var(--accent);"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-            Estado de los Servicios TeleShield
-        </h3>
-        <p style="color: var(--text); opacity: 0.7; font-size: 0.88rem; margin-bottom: 20px;">
-            Supervisión directa de las 3 apps base y el plano de control.
-        </p>
-        <div class="services-grid" id="services-status-grid">
-            <div class="service-card" data-service="gestor">
-                <div class="service-header">
-                    <div class="service-brand"><span class="service-name">01 · Gestor Telegram</span></div>
-                    <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+            <nav class="dash-nav" aria-label="Secciones del panel">
+                <div class="dash-nav-group">
+                    <span class="dash-nav-group-label">Principal</span>
+                    <a class="dash-nav-item" href="#/inicio" data-view="inicio" aria-current="page">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>
+                        <span class="dash-nav-label">Inicio</span>
+                    </a>
                 </div>
-                <span class="service-url">Puerto 8000</span>
-                <div class="service-footer"><span class="service-badge">Telethon + Worker</span></div>
-            </div>
-            <div class="service-card" data-service="adjuntos">
-                <div class="service-header">
-                    <div class="service-brand"><span class="service-name">02 · Analizador Adjuntos</span></div>
-                    <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+                <div class="dash-nav-group">
+                    <span class="dash-nav-group-label">Monitoreo</span>
+                    <a class="dash-nav-item" href="#/servicios" data-view="servicios">
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><line x1="7" y1="6.5" x2="7.01" y2="6.5"/><line x1="7" y1="17.5" x2="7.01" y2="17.5"/></svg>
+                        <span class="dash-nav-label">Servicios</span>
+                    </a>
+                    <a class="dash-nav-item" href="#/flujo" data-view="flujo">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h5l3 5h8"/><path d="M4 17h5l3-5"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/></svg>
+                        <span class="dash-nav-label">Flujo en vivo</span>
+                    </a>
+                    <a class="dash-nav-item" href="#/actividad" data-view="actividad">
+                        <svg class="icon" viewBox="0 0 24 24"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg>
+                        <span class="dash-nav-label">Actividad</span>
+                    </a>
                 </div>
-                <span class="service-url">Puerto 8001</span>
-                <div class="service-footer"><span class="service-badge">Heurística / ClamAV</span></div>
-            </div>
-            <div class="service-card" data-service="detector">
-                <div class="service-header">
-                    <div class="service-brand"><span class="service-name">03 · Detector Phishing</span></div>
-                    <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+                <div class="dash-nav-group">
+                    <span class="dash-nav-group-label">Análisis</span>
+                    <a class="dash-nav-item" href="#/reportes" data-view="reportes">
+                        <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="19" y1="20" x2="19" y2="9"/></svg>
+                        <span class="dash-nav-label">Reportes</span>
+                    </a>
+                    <a class="dash-nav-item" href="#/amenazas" data-view="amenazas">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span class="dash-nav-label">Amenazas</span>
+                    </a>
                 </div>
-                <span class="service-url">Puerto 8002</span>
-                <div class="service-footer"><span class="service-badge">SpearGuard NLP</span></div>
-            </div>
-            <div class="service-card" data-service="orquestador">
-                <div class="service-header">
-                    <div class="service-brand"><span class="service-name">05 · Plano de Control</span></div>
-                    <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+                <div class="dash-nav-group">
+                    <span class="dash-nav-group-label">Cuenta</span>
+                    <button class="dash-nav-item" type="button" id="dash-nav-cuenta">
+                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                        <span class="dash-nav-label">Mi cuenta</span>
+                    </button>
                 </div>
-                <span class="service-url">Puerto 8004</span>
-                <div class="service-footer"><span class="service-badge">Orquestador</span></div>
+            </nav>
+        </aside>
+
+        <div class="dash-content">
+            <div class="dash-view" data-view="inicio">
+
+                <section class="hero" style="padding-top: 10px; padding-bottom: 20px; text-align: left;">
+                    <div class="hero-tag">Centro de Protección</div>
+                    <h1 id="welcome-title" style="font-size: 2.5rem; margin-top: 10px; margin-left: 0;">Bienvenido</h1>
+                    <p style="margin: 10px 0 0 0; max-width: 760px; font-size: 1rem;">
+                        Tu cuenta, tu escudo y tus herramientas están unificadas aquí: auditoría en tiempo real de enlaces, phishing y archivos, más el estado de los servicios y el registro de amenazas.
+                    </p>
+                </section>
+
+                <section class="card card-success" style="margin-bottom: 24px; text-align: center; padding: 30px 20px;">
+                    <div class="laser-scanner laser-scanner-success"></div>
+
+                    <div class="shield-container">
+                        <div class="shield-glow"></div>
+                        <div class="shield-icon">
+                            <svg class="icon icon-large" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                    </div>
+
+                    <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--mint-2); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); margin-bottom: 16px;">
+                        <span style="width: 9px; height: 9px; border-radius: 50%; background: var(--success); border: 2px solid var(--ink); display: inline-block;"></span>
+                        <strong style="color: var(--ink); font-size: 0.78rem; font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;">
+                            Escudo Perimetral Activo
+                        </strong>
+                    </div>
+
+                    <p style="color: var(--text); opacity: 0.7; font-size: 0.88rem; margin-bottom: 4px;">Cuenta vinculada de Telegram:</p>
+
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 5px;">
+                        <svg class="icon icon-fill" style="color: var(--accent-strong); width: 24px; height: 24px;" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.53-1.39.51-.46-.01-1.33-.26-1.98-.48-.8-.26-1.43-.4-1.37-.85.03-.23.35-.47.96-.71 3.76-1.64 6.27-2.72 7.54-3.25 3.59-1.48 4.33-1.74 4.82-1.75.11 0 .35.03.5.16.13.1.17.25.18.36 0 .07.01.22 0 .28z"/>
+                        </svg>
+                        <h3 id="tg-account" style="font-size: 1.6rem; font-weight: 700; color: var(--text-white); font-family: var(--font-mono); letter-spacing: -0.5px;">Cargando...</h3>
+                    </div>
+
+                    <div style="margin-top: 18px; font-size: 0.8rem; color: var(--text); opacity: 0.6;">
+                        Estado de conexión API: <span id="api-status" style="font-weight: 700; color: var(--warning);">Comprobando...</span>
+                    </div>
+
+                </section>
+
+                <section class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 24px;">
+
+                    <div class="card" style="padding: 24px;">
+                        <div class="laser-scanner laser-scanner-accent"></div>
+                        <h3 style="font-size: 1.05rem;">Enlaces Analizados</h3>
+                        <br>
+                        <div id="stat-links" style="font-size: 2.8rem; font-weight: 800; color: var(--accent);">0</div>
+                        <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Mensajes con URL verificados</p>
+                    </div>
+
+                    <div class="card" style="padding: 24px;">
+                        <div class="laser-scanner laser-scanner-success"></div>
+                        <h3 style="font-size: 1.05rem;">Archivos Analizados</h3>
+                        <br>
+                        <div id="stat-files" style="font-size: 2.8rem; font-weight: 800; color: var(--success);">0</div>
+                        <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Documentos auditados automáticamente</p>
+                    </div>
+
+                    <div class="card" style="padding: 24px;">
+                        <div class="laser-scanner laser-scanner-accent"></div>
+                        <h3 style="font-size: 1.05rem;">Amenazas Peligrosas</h3>
+                        <br>
+                        <div id="stat-danger" style="font-size: 2.8rem; font-weight: 800; color: var(--danger);">0</div>
+                        <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Eventos marcados como PELIGROSO</p>
+                    </div>
+
+                    <div class="card" style="padding: 24px;">
+                        <div class="laser-scanner laser-scanner-success"></div>
+                        <h3 style="font-size: 1.05rem;">Mitigaciones Aplicadas</h3>
+                        <br>
+                        <div id="stat-mitig" style="font-size: 2.8rem; font-weight: 800; color: var(--success);">0</div>
+                        <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Mensajes o archivos eliminados</p>
+                    </div>
+
+                </section>
+
+                <section class="card" style="padding: 24px; margin-bottom: 30px;">
+                    <div class="laser-scanner laser-scanner-accent"></div>
+                    <h3 style="margin-bottom: 8px; font-size: 1.2rem;">Estado general</h3>
+                    <p style="color: var(--text); opacity: 0.7; font-size: 0.88rem; margin-bottom: 16px;">Vista rápida de los servicios y accesos directos al resto de secciones.</p>
+                    <div class="mini-services">
+                        <span class="mini-svc" data-mini-service="gestor"><span class="status-dot checking"></span>01 · Gestor</span>
+                        <span class="mini-svc" data-mini-service="adjuntos"><span class="status-dot checking"></span>02 · Adjuntos</span>
+                        <span class="mini-svc" data-mini-service="detector"><span class="status-dot checking"></span>03 · Detector</span>
+                        <span class="mini-svc" data-mini-service="orquestador"><span class="status-dot checking"></span>05 · Control</span>
+                    </div>
+                    <div class="dash-quick-links">
+                        <a class="btn btn-secondary btn-sm" href="#/servicios">Servicios</a>
+                        <a class="btn btn-secondary btn-sm" href="#/flujo">Flujo en vivo</a>
+                        <a class="btn btn-secondary btn-sm" href="#/actividad">Actividad</a>
+                        <a class="btn btn-secondary btn-sm" href="#/reportes">Reportes</a>
+                        <a class="btn btn-secondary btn-sm" href="#/amenazas">Amenazas</a>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="dash-view" data-view="servicios" hidden>
+                <section class="card" style="margin-bottom: 30px; padding: 24px;">
+                    <div class="laser-scanner laser-scanner-accent"></div>
+                    <h3 style="margin-bottom: 8px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
+                        <svg class="icon" viewBox="0 0 24 24" style="color: var(--accent);"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                        Estado de los Servicios TeleShield
+                    </h3>
+                    <p style="color: var(--text); opacity: 0.7; font-size: 0.88rem; margin-bottom: 20px;">
+                        Supervisión directa de las 3 apps base y el plano de control.
+                    </p>
+                    <div class="services-grid" id="services-status-grid">
+                        <div class="service-card" data-service="gestor">
+                            <div class="service-header">
+                                <div class="service-brand"><span class="service-name">01 · Gestor Telegram</span></div>
+                                <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+                            </div>
+                            <span class="service-url">Puerto 8000</span>
+                            <div class="service-footer"><span class="service-badge">Telethon + Worker</span></div>
+                        </div>
+                        <div class="service-card" data-service="adjuntos">
+                            <div class="service-header">
+                                <div class="service-brand"><span class="service-name">02 · Analizador Adjuntos</span></div>
+                                <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+                            </div>
+                            <span class="service-url">Puerto 8001</span>
+                            <div class="service-footer"><span class="service-badge">Heurística / ClamAV</span></div>
+                        </div>
+                        <div class="service-card" data-service="detector">
+                            <div class="service-header">
+                                <div class="service-brand"><span class="service-name">03 · Detector Phishing</span></div>
+                                <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+                            </div>
+                            <span class="service-url">Puerto 8002</span>
+                            <div class="service-footer"><span class="service-badge">SpearGuard NLP</span></div>
+                        </div>
+                        <div class="service-card" data-service="orquestador">
+                            <div class="service-header">
+                                <div class="service-brand"><span class="service-name">05 · Plano de Control</span></div>
+                                <span class="service-status"><span class="status-dot checking"></span><span class="status-text" style="font-size: 0.72rem; font-weight: 700; color: var(--warning);">Comprobando</span></span>
+                            </div>
+                            <span class="service-url">Puerto 8004</span>
+                            <div class="service-footer"><span class="service-badge">Orquestador</span></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="dash-view" data-view="flujo" hidden>
+                <section class="card" style="padding: 24px; margin-bottom: 24px;">
+                    <div class="laser-scanner laser-scanner-accent"></div>
+                    <h3 style="margin-bottom: 16px; font-size: 1.2rem;">Flujo de Automatización en Vivo <span id="live-dot" class="live-dot"></span></h3>
+                    <div class="pipeline" id="pipeline">
+                        <div class="pipe-stage idle" data-stage="recibido"><div class="pipe-label">1. Recibido</div><div class="pipe-state">En espera</div></div>
+                        <div class="pipe-stage idle" data-stage="nlp"><div class="pipe-label">2. NLP</div><div class="pipe-state">—</div></div>
+                        <div class="pipe-stage idle" data-stage="url"><div class="pipe-label">3. URL</div><div class="pipe-state">—</div></div>
+                        <div class="pipe-stage idle" data-stage="archivo"><div class="pipe-label">4. Archivo</div><div class="pipe-state">—</div></div>
+                        <div class="pipe-stage idle" data-stage="mitigacion"><div class="pipe-label">5. Mitigación</div><div class="pipe-state">—</div></div>
+                        <div class="pipe-stage idle" data-stage="resultado"><div class="pipe-label">6. Resultado</div><div class="pipe-state">—</div></div>
+                    </div>
+                    <div id="pipeline-status">Esperando actividad de tu cuenta...</div>
+                </section>
+            </div>
+
+            <div class="dash-view" data-view="actividad" hidden>
+                <section class="card" style="padding: 24px; margin-bottom: 24px;">
+                    <div class="laser-scanner laser-scanner-accent"></div>
+                    <h3 style="margin-bottom: 16px; font-size: 1.2rem;">Actividad en Tiempo Real</h3>
+                    <div id="live-feed" class="live-feed">
+                        <p class="feed-empty" id="feed-empty">Aún no hay eventos registrados para tu cuenta.</p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="dash-view" data-view="reportes" hidden>
+                <section class="card" style="padding: 24px; margin-bottom: 24px;">
+                    <div class="laser-scanner laser-scanner-accent"></div>
+                    <h3 style="margin-bottom: 16px; font-size: 1.2rem;">Reportes de mi cuenta</h3>
+                    <div class="report-grid">
+                        <details class="report-box" open>
+                            <summary>Distribución por veredicto</summary>
+                            <div id="rep-veredicto"></div>
+                        </details>
+                        <details class="report-box" open>
+                            <summary>Mitigaciones aplicadas</summary>
+                            <div id="rep-mitigaciones"></div>
+                        </details>
+                        <details class="report-box">
+                            <summary>Actividad por día</summary>
+                            <div id="rep-actividad"></div>
+                        </details>
+                        <details class="report-box">
+                            <summary>Detecciones por indicador</summary>
+                            <div id="rep-indicadores"></div>
+                        </details>
+                        <details class="report-box">
+                            <summary>Top enlaces</summary>
+                            <div id="rep-enlaces"></div>
+                        </details>
+                        <details class="report-box">
+                            <summary>Top archivos</summary>
+                            <div id="rep-archivos"></div>
+                        </details>
+                    </div>
+                </section>
+            </div>
+
+            <div class="dash-view" data-view="amenazas" hidden>
+                <div class="card" style="overflow-x: auto; padding: 24px; margin-bottom: 30px;">
+                    <div class="laser-scanner laser-scanner-danger"></div>
+                    <details class="threats-collapse" open>
+                        <summary>Registro Reciente de Amenazas</summary>
+                        <div class="threats-toolbar">
+                            <button id="btn-export-alertas" class="btn btn-secondary btn-sm" type="button">Exportar CSV</button>
+                        </div>
+                        <table id="threats-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 110px;">Tipo</th>
+                                    <th style="width: 130px;">Fecha</th>
+                                    <th style="width: 280px;">Detalle de Análisis</th>
+                                    <th>Mensaje Interceptado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="threats-table-body">
+                                <tr>
+                                    <td colspan="4" style="padding: 24px; text-align: center; color: var(--muted);">Cargando historial de amenazas...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </details>
+                </div>
             </div>
         </div>
-    </section>
-
-    <section class="card" style="padding: 24px; margin-bottom: 24px;">
-        <div class="laser-scanner laser-scanner-accent"></div>
-        <h3 style="margin-bottom: 16px; font-size: 1.2rem;">Flujo de Automatización en Vivo <span id="live-dot" class="live-dot"></span></h3>
-        <div class="pipeline" id="pipeline">
-            <div class="pipe-stage idle" data-stage="recibido"><div class="pipe-label">1. Recibido</div><div class="pipe-state">En espera</div></div>
-            <div class="pipe-stage idle" data-stage="nlp"><div class="pipe-label">2. NLP</div><div class="pipe-state">—</div></div>
-            <div class="pipe-stage idle" data-stage="url"><div class="pipe-label">3. URL</div><div class="pipe-state">—</div></div>
-            <div class="pipe-stage idle" data-stage="archivo"><div class="pipe-label">4. Archivo</div><div class="pipe-state">—</div></div>
-            <div class="pipe-stage idle" data-stage="mitigacion"><div class="pipe-label">5. Mitigación</div><div class="pipe-state">—</div></div>
-            <div class="pipe-stage idle" data-stage="resultado"><div class="pipe-label">6. Resultado</div><div class="pipe-state">—</div></div>
-        </div>
-        <div id="pipeline-status">Esperando actividad de tu cuenta...</div>
-    </section>
-
-    <section class="card" style="padding: 24px; margin-bottom: 24px;">
-        <div class="laser-scanner laser-scanner-accent"></div>
-        <h3 style="margin-bottom: 16px; font-size: 1.2rem;">Actividad en Tiempo Real</h3>
-        <div id="live-feed" class="live-feed">
-            <p class="feed-empty" id="feed-empty">Aún no hay eventos registrados para tu cuenta.</p>
-        </div>
-    </section>
-
-    <section class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 24px;">
-
-        <div class="card" style="padding: 24px;">
-            <div class="laser-scanner laser-scanner-accent"></div>
-            <h3 style="font-size: 1.05rem;">Enlaces Analizados</h3>
-            <br>
-            <div id="stat-links" style="font-size: 2.8rem; font-weight: 800; color: var(--accent);">0</div>
-            <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Mensajes con URL verificados</p>
-        </div>
-
-        <div class="card" style="padding: 24px;">
-            <div class="laser-scanner laser-scanner-success"></div>
-            <h3 style="font-size: 1.05rem;">Archivos Analizados</h3>
-            <br>
-            <div id="stat-files" style="font-size: 2.8rem; font-weight: 800; color: var(--success);">0</div>
-            <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Documentos auditados automáticamente</p>
-        </div>
-
-        <div class="card" style="padding: 24px;">
-            <div class="laser-scanner laser-scanner-accent"></div>
-            <h3 style="font-size: 1.05rem;">Amenazas Peligrosas</h3>
-            <br>
-            <div id="stat-danger" style="font-size: 2.8rem; font-weight: 800; color: var(--danger);">0</div>
-            <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Eventos marcados como PELIGROSO</p>
-        </div>
-
-        <div class="card" style="padding: 24px;">
-            <div class="laser-scanner laser-scanner-success"></div>
-            <h3 style="font-size: 1.05rem;">Mitigaciones Aplicadas</h3>
-            <br>
-            <div id="stat-mitig" style="font-size: 2.8rem; font-weight: 800; color: var(--success);">0</div>
-            <p style="color: var(--text); opacity: 0.7; font-size: 0.85rem; margin-top: 4px;">Mensajes o archivos eliminados</p>
-        </div>
-
-    </section>
-
-    <section class="card" style="padding: 24px; margin-bottom: 24px;">
-        <div class="laser-scanner laser-scanner-accent"></div>
-        <h3 style="margin-bottom: 16px; font-size: 1.2rem;">Reportes de mi cuenta</h3>
-        <div class="report-grid">
-            <details class="report-box" open>
-                <summary>Distribución por veredicto</summary>
-                <div id="rep-veredicto"></div>
-            </details>
-            <details class="report-box" open>
-                <summary>Mitigaciones aplicadas</summary>
-                <div id="rep-mitigaciones"></div>
-            </details>
-            <details class="report-box">
-                <summary>Actividad por día</summary>
-                <div id="rep-actividad"></div>
-            </details>
-            <details class="report-box">
-                <summary>Detecciones por indicador</summary>
-                <div id="rep-indicadores"></div>
-            </details>
-            <details class="report-box">
-                <summary>Top enlaces</summary>
-                <div id="rep-enlaces"></div>
-            </details>
-            <details class="report-box">
-                <summary>Top archivos</summary>
-                <div id="rep-archivos"></div>
-            </details>
-        </div>
-    </section>
-
-    <div class="card" style="overflow-x: auto; padding: 24px; margin-bottom: 30px;">
-        <div class="laser-scanner laser-scanner-danger"></div>
-        <details class="threats-collapse" open>
-            <summary>Registro Reciente de Amenazas</summary>
-            <div class="threats-toolbar">
-                <button id="btn-export-alertas" class="btn btn-secondary btn-sm" type="button">Exportar CSV</button>
-            </div>
-            <table id="threats-table">
-                <thead>
-                    <tr>
-                        <th style="width: 110px;">Tipo</th>
-                        <th style="width: 130px;">Fecha</th>
-                        <th style="width: 280px;">Detalle de Análisis</th>
-                        <th>Mensaje Interceptado</th>
-                    </tr>
-                </thead>
-                <tbody id="threats-table-body">
-                    <tr>
-                        <td colspan="4" style="padding: 24px; text-align: center; color: var(--muted);">Cargando historial de amenazas...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </details>
     </div>
 
     <footer class="footer">
@@ -239,6 +330,8 @@
     </footer>
 
 </div>
+
+<div id="dash-sidebar-overlay" class="dash-sidebar-overlay" hidden></div>
 
 <!-- MENÚ PERSONAL RETRO -->
 <div id="retro-menu-overlay" class="retro-menu-overlay" hidden></div>
@@ -424,7 +517,8 @@
 </div>
 
 <script src="js/dashboard.js?v=3.2.0"></script>
-<script src="js/admin.js?v=3.3.0"></script>
+<script src="js/admin.js?v=3.4.0"></script>
+<script src="js/sidebar.js?v=1.0.0"></script>
 
 <a class="github-watermark" href="https://github.com/marcol016" target="_blank" rel="noopener">github.com/marcol016</a>
 
