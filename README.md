@@ -66,6 +66,8 @@ Navegador → 127.0.0.1:8004  (05-control-plane: panel web + API)
   [my.telegram.org](https://my.telegram.org).
 - (Opcional) clave de **VirusTotal** en [virustotal.com](https://www.virustotal.com).
 - (Opcional) clave de **urlscan.io** en [urlscan.io](https://urlscan.io).
+- (Opcional) `python3` + `python3-venv` en el host **solo** si vas a descargar el modelo NLP
+  con `./scripts/download-model.sh`.
 
 ---
 
@@ -99,24 +101,30 @@ openssl rand -hex 32                                   # Linux/macOS
 > **No pongas tu correo ni tu contraseña en el `.env`.** La cuenta del propietario
 > (correo + contraseña) se crea desde la propia **web** la primera vez que la abres.
 
-### 3. (Opcional pero recomendado) Descargar el modelo NLP
+### 3. (Opcional) Descargar el modelo NLP
 
-El detector usa un checkpoint DistilBERT fine-tuneado (`marco16/spear-phishing`). Colócalo en
-`apps/03-detector-phishing/checkpoint-75/` **antes de construir** la imagen:
+El stack funciona **sin** el checkpoint del clasificador: el detector sigue operando con
+heurísticas + similitud semántica. Para habilitar además la señal del clasificador DistilBERT
+(`marco16/spear-phishing`), descarga el modelo con el script autocontenido:
 
 ```bash
-pip install -U "huggingface_hub[cli]" transformers
-
-huggingface-cli download marco16/spear-phishing \
-  --local-dir apps/03-detector-phishing/checkpoint-75
-
-python -c "from transformers import AutoTokenizer; \
-  AutoTokenizer.from_pretrained('distilbert-base-multilingual-cased') \
-  .save_pretrained('apps/03-detector-phishing/checkpoint-75')"
+./scripts/download-model.sh
 ```
 
-> Si no está el checkpoint, el detector sigue funcionando con heurísticas + similitud
-> semántica (solo pierde la señal del clasificador DistilBERT).
+El script crea un entorno virtual aislado (`.venv`), instala `huggingface_hub[cli]` y
+`transformers`, y deja el checkpoint y el tokenizer de `distilbert-base-multilingual-cased`
+en `apps/03-detector-phishing/checkpoint-75/`. Requiere `python3` y `python3-venv` en el host.
+
+> **No uses `pip`/`python` globales.** Si el script no es ejecutable, dale permisos con
+> `chmod +x scripts/download-model.sh`.
+
+Puedes ejecutarlo **antes o después** de `docker compose up -d --build`:
+
+- **Antes de construir**: el checkpoint se copia dentro de la imagen del detector.
+- **Después de levantar**: reinicia el detector para que cargue el modelo:
+  ```bash
+  docker compose restart 03-detector-phishing
+  ```
 
 ### 4. Construir y levantar
 
@@ -126,6 +134,54 @@ docker compose up -d --build
 
 Abre **http://localhost:8004** (o el valor de `APP_PORT`). En el primer acceso la web te pedirá
 crear la cuenta del propietario y, después, vincular tu Telegram con el código que envía la app.
+
+---
+
+## Despliegue en Ubuntu ARM64 (`aarch64` / `linux/arm64/v8`)
+
+Pensado para un servidor Linux Ubuntu 22.04/24.04 limpio (VPS o máquina ARM64), sin paquetes
+instalados previamente en el host más allá de Docker.
+
+### Requisitos del host
+
+- Docker Engine con BuildKit (Docker ≥ 23) y Docker Compose V2 (`docker compose`).
+- `git` para clonar el repositorio.
+- (Opcional) `python3` + `python3-venv`, **solo** si vas a descargar el modelo NLP.
+- No hace falta instalar ClamAV, PyTorch, Chrome/Chromium ni binarios `x86_64` en el host:
+  todo se construye dentro de contenedores nativos `linux/arm64/v8`.
+
+### Pasos
+
+```bash
+git clone https://github.com/marcol016/TeleShield.git teleshield
+cd teleshield
+cp .env.example .env          # edita API_ID / API_HASH / secretos
+
+# Opcional: descargar el modelo NLP (puede hacerse antes o después del build)
+./scripts/download-model.sh
+
+docker compose up -d --build
+docker compose ps
+```
+
+Si ejecutas la descarga del modelo **después** de levantar el stack:
+
+```bash
+./scripts/download-model.sh
+docker compose restart 03-detector-phishing
+```
+
+### Notas de compatibilidad ARM64
+
+- Las imágenes base son multi-arch (`python:3.12-slim`, `debian:bookworm-slim`,
+  `nginx:1.27-alpine`). No se fija `platform:` en ningún servicio: Compose construye de forma
+  nativa para la arquitectura del host.
+- `clamav-service` ya **no** usa `clamav/clamav:1.4` (solo `amd64`). Ahora se construye desde
+  `debian:bookworm-slim` instalando `clamav-daemon` + `freshclam` desde los paquetes Debian
+  multi-arch, por lo que corre nativo en ARM64 sin emulación y sin penalización de rendimiento.
+- `03-detector-phishing` instala `torch` de forma consciente de la arquitectura:
+  en `arm64` desde PyPI (wheels `manylinux_2_28_aarch64`); en `amd64` desde el índice CPU de
+  PyTorch (evita descargar CUDA).
 
 ---
 

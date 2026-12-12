@@ -87,8 +87,11 @@ Frontend relevante:
   (el modelo solo puede **subir** el riesgo).
 - `core/types.py` añade `modelo_phishing_prob` a `AnalysisResult` y `to_legacy_dict`.
 - `config/default_config.yaml` tiene sección `classifier`.
-- `requirements3.txt` instala torch CPU:
-  `--index-url https://download.pytorch.org/whl/cpu` + torch/transformers/huggingface_hub.
+- `requirements3.txt` instala transformers/huggingface_hub; `torch` se instala en el `Dockerfile`
+  según `TARGETARCH`: en `arm64` desde PyPI (wheels `manylinux_2_28_aarch64`), en `amd64` desde el
+  índice CPU `https://download.pytorch.org/whl/cpu`.
+- Descarga opcional del checkpoint/tokenizer: `./scripts/download-model.sh` (crea `.venv` aislado).
+  El stack funciona sin checkpoint (heurísticas + similitud semántica).
 
 ## 6. Reputación de URLs (05)
 `apps/05-control-plane/url_analyzer.py`:
@@ -115,7 +118,8 @@ Frontend relevante:
 - Detener: `docker compose down` (conserva datos en `./data`).
 - Reverse proxy opcional: `docker compose --profile proxy up -d`.
 - Validar JS: `node --check <archivo>.js` (Node v24 instalado).
-- Validar Python: `python -m py_compile <archivo>.py`.
+- Validar Python: `python3 -m py_compile <archivo>.py`.
+- Validar script del modelo: `bash -n scripts/download-model.sh`.
 
 ## 9. Cambios importantes hechos (histórico)
 - Fix `apps/01-gestor-mensajes/main.py`: `ROOT_DIR = APP_DIR.parents[1]` provocaba `IndexError`

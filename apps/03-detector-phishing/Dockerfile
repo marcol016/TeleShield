@@ -2,6 +2,8 @@
 
 FROM python:3.12-slim AS builder
 
+ARG TARGETARCH
+
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_NO_CACHE_DIR=1
 
@@ -10,6 +12,13 @@ WORKDIR /app
 COPY apps/03-detector-phishing/requirements3.txt ./requirements.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --prefix=/install -r requirements.txt
+
+RUN --mount=type=cache,target=/root/.cache/pip \
+    if [ "$TARGETARCH" = "arm64" ]; then \
+        pip install --prefix=/install torch ; \
+    else \
+        pip install --prefix=/install --index-url https://download.pytorch.org/whl/cpu torch ; \
+    fi
 
 
 FROM python:3.12-slim AS runtime
