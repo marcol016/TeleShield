@@ -8,6 +8,7 @@ VirusTotal) y **análisis de archivos** (ClamAV), y aplica la mitigación autom�
 (borrar el mensaje o generar una alerta). Todo se gestiona desde **un único panel web**,
 pensado para uso personal / un solo usuario.
 
+[![Ver video en YouTube](https://img.youtube.com/vi/BNmW1bgzcSA/hqdefault.jpg)](https://youtu.be/BNmW1bgzcSA)
 ![Pantalla principal de TeleShield](assets/screenshot.png)
 
 ---
