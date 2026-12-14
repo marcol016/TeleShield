@@ -20,6 +20,8 @@ pensado para uso personal / un solo usuario.
   <em>Ver demo en YouTube: <a href="https://youtu.be/BNmW1bgzcSA">https://youtu.be/BNmW1bgzcSA</a></em>
 </p>
 
+![Pantalla principal de TeleShield](assets/screenshot.png)
+
 ## ¿Qué es?
 
 Es un escudo perimetral para Telegram compuesto por microservicios locales que corren en
